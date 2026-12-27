@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6425a8">
+<title>طرحینو | بازار طرح‌های گرافیکی</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f7f4fb;color:#292333}
+header{background:linear-gradient(135deg,#54208d,#8c50c4);color:white;padding:22px 16px 28px;border-radius:0 0 25px 25px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:53px;height:53px;border-radius:16px;background:#fff;color:#6425a8;display:grid;place-items:center;font-size:30px}
+h1{font-size:23px;margin:0}
+header p{font-size:12px;margin:6px 0 0;color:#eee}
+.search{width:100%;margin-top:20px;padding:13px;border:0;border-radius:13px;font-size:14px}
+main{padding:16px;max-width:900px;margin:auto}
+h2{font-size:17px;color:#54208d;margin:22px 0 13px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.cat{border:1px solid #e8def1;background:white;border-radius:13px;padding:13px 5px;text-align:center;font-size:12px;cursor:pointer}
+.cat.active{background:#6425a8;color:white}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+button{border:0;border-radius:11px;padding:11px 14px;background:#6425a8;color:white;font-size:13px;cursor:pointer}
+button.secondary{background:#eee5f7;color:#54208d}
+button.danger{background:#b8324b}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ddd2e8;border-radius:10px;font:inherit;margin:6px 0 12px;background:white}
+textarea{min-height:90px;resize:vertical}
+.card{background:white;border:1px solid #eee5f4;border-radius:16px;padding:14px;margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.design{background:white;border-radius:15px;overflow:hidden;border:1px solid #eee5f4}
+.preview{height:145px;background:#eee3f7;position:relative;display:grid;place-items:center;overflow:hidden}
+.preview img{width:100%;height:100%;object-fit:cover}
+.watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:25px;font-weight:bold;color:rgba(255,255,255,.48);text-shadow:0 1px 5px #555;pointer-events:none;white-space:nowrap}
+.design-info{padding:11px}
+.design-info h3{font-size:14px;margin:0 0 7px}
+.muted{font-size:11px;color:#887d92}
+.price{font-weight:bold;color:#6425a8;font-size:14px;margin-top:8px}
+.small-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.small-actions button{font-size:11px;padding:8px}
+.notice{background:#fff5e5;border:1px solid #f0d7a8;border-radius:12px;padding:12px;font-size:12px;line-height:2;margin:10px 0}
+.hidden{display:none!important}
+footer{text-align:center;padding:25px;color:#887d92;font-size:11px}
+label{font-size:12px;font-weight:bold}
+hr{border:0;border-top:1px solid #eee;margin:15px 0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.categories{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">🎨</div>
+  <div>
+   <h1>طرحینو</h1>
+   <p>بازار خرید و فروش طرح‌های گرافیکی</p>
+  </div>
+ </div>
+ <input class="search" id="search" placeholder="جست‌وجوی طرح، دسته‌بندی یا فروشنده..." oninput="render()">
+</header>
+
+<main>
+ <div class="actions">
+  <button onclick="showSection('home')">صفحه اصلی</button>
+  <button onclick="showSection('upload')">＋ ثبت طرح</button>
+  <button class="secondary" onclick="showSection('favorites')">♡ علاقه‌مندی‌ها</button>
+  <button class="secondary" onclick="showSection('admin')">پنل مدیریت</button>
+ </div>
+
+ <section id="home">
+  <h2>دسته‌بندی طرح‌ها</h2>
+  <div class="categories" id="categories"></div>
+  <h2>طرح‌های منتشرشده</h2>
+  <div class="grid" id="designs"></div>
+ </section>
+
+ <section id="upload" class="hidden">
+  <h2>ثبت طرح جدید</h2>
+  <div class="card">
+   <div class="notice">هر حساب کاربری حداکثر روزانه ۵۰ عکس می‌تواند بارگذاری کند. هر عکس باید حداکثر ۴ مگابایت باشد. طرح شما پس از تأیید مدیر منتشر خواهد شد.</div>
+   <label>نام هنری شما</label>
+   <input id="artist" placeholder="نام هنری خود را وارد کنید">
+   <label>عنوان طرح</label>
+   <input id="title" placeholder="مثلاً پوستر تبلیغاتی">
+   <label>دسته‌بندی</label>
+   <select id="category"></select>
+   <label>قیمت به تومان (قیمت دلخواه فروشنده)</label>
+   <input id="price" type="number" min="0" placeholder="قیمت طرح">
+   <label>توضیحات</label>
+   <textarea id="description" placeholder="درباره طرح توضیح دهید..."></textarea>
+   <label>انتخاب عکس از گوشی</label>
+   <input id="photo" type="file" accept="image/*">
+   <p class="muted" id="quota">میزان استفاده امروز: ۰ از ۵۰ عکس</p>
+   <button onclick="submitDesign()">ارسال برای تأیید مدیر</button>
+  </div>
+ </section>
+
+ <section id="favorites" class="hidden">
+  <h2>علاقه‌مندی‌های من</h2>
+  <div class="grid" id="favoriteList"></div>
+ </section>
+
+ <section id="admin" class="hidden">
+  <h2>پنل مدیریت آزمایشی</h2>
+  <div class="notice">این پنل فعلاً فقط روی همین مرورگر کار می‌کند و مدیریت امن و چندکاربره نیست.</div>
+  <div id="pending"></div>
+  <hr>
+  <h2>تنظیمات کمیسیون</h2>
+  <div class="card">سهم طرحینو: ۲۰٪<br>سهم فروشنده: ۸۰٪</div>
+ </section>
+
+ <section id="detail" class="hidden">
+  <button class="secondary" onclick="showSection('home')">بازگشت</button>
+  <div id="detailContent"></div>
+ </section>
+</main>
+
+<footer>طرحینو | Tarhino<br>بازار خلاقیت و هنر دیجیتال</footer>
+
+<script>
+const categories=[
+"طبیعت و منظره","ورزشی","کوهنوردی","اتومبیل‌رانی",
+"شیرینی‌فروشی","آشپزی","لوازم آرایشی و بهداشتی",
+"بنر تبلیغاتی","اینستاگرام","استوری","ریلز",
+"پست اینستاگرام","عکس پروفایل","مد و فشن"
+];
+
+const rules=`ثبت هرگونه توهین، تهدید، افترا، انتشار اطلاعات خصوصی و محتوای خلاف قانون ممنوع است. مسئولیت محتوای نظر بر عهده نویسنده آن است. نظرات متخلف ممکن است حذف شوند و در صورت لزوم از مسیر قانونی پیگیری شوند.`;
+
+let designs=JSON.parse(localStorage.getItem("tarhino_designs")||"[]");
+let favorites=JSON.parse(localStorage.getItem("tarhino_favorites")||"[]");
+let selectedCategory="همه";
+let activeId=null;
+
+function save(){
+ localStorage.setItem("tarhino_designs",JSON.stringify(designs));
+ localStorage.setItem("tarhino_favorites",JSON.stringify(favorites));
+}
+
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function showSection(id){
+ ["home","upload","favorites","admin","detail"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ if(id==="admin")renderAdmin();
+ if(id==="favorites")renderFavorites();
+ if(id==="upload")updateQuota();
+ window.scrollTo(0,0);
+}
+
+function initCategories(){
+ document.getElementById("categories").innerHTML=
+ ["همه",...categories].map(c=>`<div class="cat ${selectedCategory===c?"active":""}" onclick="chooseCategory('${c.replace(/'/g,"\\'")}')">${c}</div>`).join("");
+ document.getElementById("category").innerHTML=categories.map(c=>`<option>${c}</option>`).join("");
+}
+function chooseCategory(c){selectedCategory=c;initCategories();render()}
+
+function cardHTML(d){
+ return `<article class="design">
+ <div class="preview">
+ <img src="${d.image}" alt="${escapeHTML(d.title)}">
+ <div class="watermark">طرحینو</div>
+ </div>
+ <div class="design-info">
+ <h3>${escapeHTML(d.title)}</h3>
+ <div class="muted">${escapeHTML(d.category)} | ${escapeHTML(d.artist)}</div>
+ <div class="price">${Number(d.price).toLocaleString("fa-IR")} تومان</div>
+ <div class="muted">بازدید: ${Number(d.views||0).toLocaleString("fa-IR")} | پسند: ${Number(d.likes||0).toLocaleString("fa-IR")}</div>
+ <div class="small-actions">
+ <button onclick="openDesign('${d.id}')">مشاهده و نظر</button>
+ <button class="secondary" onclick="toggleFavorite('${d.id}')">♡</button>
+ </div>
+ </div></article>`;
+}
+
+function render(){
+ let q=document.getElementById("search").value.trim().toLowerCase();
+ let list=designs.filter(d=>d.status==="approved");
+ if(selectedCategory!=="همه")list=list.filter(d=>d.category===selectedCategory);
+ if(q)list=list.filter(d=>(d.title+d.artist+d.category+d.description).toLowerCase().includes(q));
+ document.getElementById("designs").innerHTML=list.length?list.map(cardHTML).join(""):"<p class='muted'>هنوز طرحی در این بخش منتشر نشده است.</p>";
+}
+
+function todayKey(){
+ let d=new Date();
+ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function updateQuota(){
+ let artist=document.getElementById("artist").value.trim();
+ let count=artist?Number(JSON.parse(localStorage.getItem("tarhino_quota")||"{}")[artist+"_"+todayKey()]||0):0;
+ document.getElementById("quota").textContent=`میزان استفاده امروز: ${count} از ۵۰ عکس`;
+}
+document.getElementById("artist").addEventListener("input",updateQuota);
+
+function submitDesign(){
+ let artist=document.getElementById("artist").value.trim();
+ let title=document.getElementById("title").value.trim();
+ let category=document.getElementById("category").value;
+ let price=Number(document.getElementById("price").value);
+ let description=document.getElementById("description").value.trim();
+ let file=document.getElementById("photo").files[0];
+
+ if(!artist||!title||!price||price<0||!file){alert("لطفاً نام هنری، عنوان، قیمت و عکس را وارد کنید.");return}
+ if(file.size>4*1024*1024){alert("حجم عکس باید حداکثر ۴ مگابایت باشد.");return}
+ if(!file.type.startsWith("image/")){alert("لطفاً یک فایل تصویری انتخاب کنید.");return}
+
+ let quota=JSON.parse(localStorage.getItem("tarhino_quota")||"{}");
+ let key=artist+"_"+todayKey();
+ let count=Number(quota[key]||0);
+ if(count>=50){alert("سقف روزانه ۵۰ عکس برای این نام هنری تکمیل شده است.");return}
+
+ let reader=new FileReader();
+ reader.onload=function(){
+  designs.push({
+   id:String(Date.now())+Math.random().toString(16).slice(2),
+   artist,title,category,price,description,
+   image:reader.result,status:"pending",
+   views:0,likes:0,comments:[]
+  });
+  quota[key]=count+1;
+  localStorage.setItem("tarhino_quota",JSON.stringify(quota));
+  save();
+  alert("طرح شما برای بررسی مدیر ارسال شد.");
+  document.getElementById("title").value="";
+  document.getElementById("price").value="";
+  document.getElementById("description").value="";
+  document.getElementById("photo").value="";
+  updateQuota();
+  showSection("home");
+ };
+ reader.readAsDataURL(file);
+}
+
+function openDesign(id){
+ let d=designs.find(x=>x.id===id);
+ if(!d)return;
+ activeId=id;
+ d.views=(d.views||0)+1;
+ save();
+ let comments=d.comments||[];
+ document.getElementById("detailContent").innerHTML=`
+ <div class="card">
+ <div class="preview" style="height:260px"><img src="${d.image}"><div class="watermark">طرحینو</div></div>
+ <h2>${escapeHTML(d.title)}</h2>
+ <p>${escapeHTML(d.description)}</p>
+ <p class="muted">دسته: ${escapeHTML(d.category)} | فروشنده: ${escapeHTML(d.artist)}</p>
+ <div class="price">${Number(d.price).toLocaleString("fa-IR")} تومان</div>
+ <p class="muted">بازدید: ${d.views} | پسند: ${d.likes||0}</p>
+ <button onclick="likeDesign('${id}')">👍 پسندیدن</button>
+ <h2>نظرات کاربران</h2>
+ <div class="notice">${rules}</div>
+ <label>نام نمایشی شما</label>
+ <input id="commentName" placeholder="نام یا نام هنری">
+ <label>نظر شما</label>
+ <textarea id="commentText" placeholder="نظر خود را با احترام بنویسید..."></textarea>
+ <button onclick="addComment()">ثبت نظر</button>
+ <div id="comments">${comments.map((c,i)=>`<div class="card"><b>${escapeHTML(c.name)}</b><p>${escapeHTML(c.text)}</p><button class="secondary" onclick="reportComment('${id}',${i})">گزارش نظر</button></div>`).join("")||"<p class='muted'>هنوز نظری ثبت نشده است.</p>"}</div>
+ </div>`;
+ showSection("detail");
+}
+
+function addComment(){
+ let name=document.getElementById("commentName").value.trim();
+ let text=document.getElementById("commentText").value.trim();
+ if(!name||!text){alert("نام و متن نظر را وارد کنید.");return}
+ if(!confirm(rules+"\n\nبا ثبت نظر، این قوانین را می‌پذیرید. ادامه می‌دهید؟"))return;
+ let d=designs.find(x=>x.id===activeId);
+ d.comments=d.comments||[];
+ d.comments.push({name,text,reported:false});
+ save();
+ openDesign(activeId);
+}
+function reportComment(id,index){
+ let d=designs.find(x=>x.id===id);
+ if(!d||!d.comments[index])return;
+ d.comments[index].reported=true;
+ save();
+ alert("گزارش شما ثبت شد.");
+}
+function likeDesign(id){
+ let d=designs.find(x=>x.id===id);
+ d.likes=(d.likes||0)+1;
+ save();openDesign(id);
+}
+function toggleFavorite(id){
+ favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+ save();render();renderFavorites();
+}
+function renderFavorites(){
+ let list=designs.filter(d=>favorites.includes(d.id)&&d.status==="approved");
+ document.getElementById("favoriteList").innerHTML=list.length?list.map(cardHTML).join(""):"<p class='muted'>هنوز طرحی به علاقه‌مندی‌ها اضافه نکرده‌اید.</p>";
+}
+function renderAdmin(){
+ let list=designs.filter(d=>d.status==="pending");
+ document.getElementById("pending").innerHTML=list.length?list.map(d=>`
+ <div class="card">
+ <div class="preview"><img src="${d.image}"><div class="watermark">طرحینو</div></div>
+ <h3>${escapeHTML(d.title)}</h3>
+ <p class="muted">${escapeHTML(d.artist)} | ${escapeHTML(d.category)}</p>
+ <p>${Number(d.price).toLocaleString("fa-IR")} تومان</p>
+ <button onclick="approve('${d.id}')">تأیید و انتشار</button>
+ <button class="danger" onclick="reject('${d.id}')">رد طرح</button>
+ </div>`).join(""):"<p class='muted'>طرح در انتظار بررسی وجود ندارد.</p>";
+}
+function approve(id){
+ let d=designs.find(x=>x.id===id);if(d)d.status="approved";
+ save();renderAdmin();render();
+}
+function reject(id){
+ designs=designs.filter(x=>x.id!==id);
+ save();renderAdmin();
+}
+
+initCategories();
+render();
+</script>
+</body>
+</html>
